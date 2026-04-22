@@ -99,6 +99,7 @@ const closeImage = () => {
   modalGallery.classList.remove('is-open');
 
   galleryList.addEventListener('click', openImage);
+  galleryList.removeEventListener('keydown', handleKeyboard);
   closeModalGallery.removeEventListener('click', closeImage);
 }
 
@@ -106,16 +107,44 @@ const openImage = (event) => {
   event.preventDefault();
 
   const galleryItem = event.target.closest('.gallery__item');
-  const galleryImage = galleryItem.querySelector('.gallery__image');
 
-  modalImage.src = galleryImage.dataset.source;
-  modalImage.alt = galleryImage.dataset.description;
-  modalGallery.classList.add('is-open');
+  if (galleryItem) {
+    const galleryImage = galleryItem.querySelector('.gallery__image');
 
-  closeModalGallery.addEventListener('click', closeImage)
-  galleryList.removeEventListener('click', openImage);
+    modalImage.src = galleryImage.dataset.source;
+    modalImage.alt = galleryImage.dataset.description;
+    modalGallery.classList.add('is-open');
+
+    closeModalGallery.addEventListener('click', closeImage)
+    galleryList.addEventListener('keydown', handleKeyboard);
+    galleryList.removeEventListener('click', openImage);
+  }
+}
+const handleKeyboard = (event) => {
+  const keyCode = event.code;
+
+  const currentImageData = galleryItems.find(item => item.original === modalImage.src);
+  let currentImageIndex = galleryItems.indexOf(currentImageData)
+
+  switch (keyCode) {
+    case 'Escape': {
+      closeImage()
+      break;
+    }
+    case 'ArrowRight': {
+      currentImageIndex = (currentImageIndex + 1) % galleryItems.length;
+      break;
+    }
+    case 'ArrowLeft': {
+      currentImageIndex = (currentImageIndex - 1 + galleryItems.length) % galleryItems.length;
+      break;
+    }
+  }
+
+  modalImage.src = galleryItems[currentImageIndex].original;
 }
 
 galleryList.addEventListener('click', openImage)
+galleryList.addEventListener('keydown', handleKeyboard);
 
 renderGalleryItems(galleryItems);
